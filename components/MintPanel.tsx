@@ -12,7 +12,7 @@ import { OP_CHAINS, TESTNETS, fiat, useEthPrice, useMintCosts } from '../lib/cos
 import { flatten, type PixGrid } from '../lib/pix';
 import { countRuns } from '../lib/convert';
 import { useI18n } from '../lib/i18n';
-import { isBlocked } from '../lib/moderation';
+import { isBlocked, isHidden } from '../lib/moderation';
 
 const ROYALTIES = [0, 250, 500, 750, 1000];
 const TITLE_MAX = 96;
@@ -322,7 +322,8 @@ export function MintPanel({
         {copyBlocked && (
           <p className="note bad">
             {t('mint.copyBlocked')}{' '}
-            {others.slice(0, 3).map((x) => (
+            {/* 隠しているコピー（lib/moderation.ts）は案内しない */}
+            {others.filter((x) => !isHidden({ ...x })).slice(0, 3).map((x) => (
               <span key={`${x.chainId}-${x.ver}-${x.id}`}>
                 <Link href={workPath(x.chainId, x.id, x.ver)}>
                   {LABEL[x.chainId]} {x.ver === 4 ? '' : 'Genesis '}#{x.id.toString()}
