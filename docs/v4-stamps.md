@@ -190,3 +190,16 @@ Tezos の EVM L2。お金は XTZ。**Etherlink 用の v4（`contracts/PixMint4X.
 - ウォレットはブラウザ拡張（mederuX のベータと同じ考え方。WalletConnect はカスタムチェーンのモバイルでは使えない）。
 - objkt が Etherlink の ERC-721 に対応しているかは未確認。作品ページのマーケットのリンクは、今はエクスプローラーだけ。
 - 手順: デプロイ用の鍵に XTZ を入れる → `npm run deploy -- etherlink-shadownet v4x` → `setStampPrice(1 XTZ)` → `scripts/e2e-v4.mjs etherlink-shadownet …` → `.env.local` に `NEXT_PUBLIC_PIXMINT4_127823` → 画面で確認 → 本番（`ALLOW_MAINNET=1 … etherlink v4x`）→ Sourcify（`… v4x`）→ Vercel に `NEXT_PUBLIC_PIXMINT4_42793`
+
+### Shadownet に置いた（2026-12-20）
+
+| | 値 |
+|---|---|
+| PixMint4X | `0xc8c425587a818fbfff287b59991fcf471fa47dd8`（Ethereum 本番の v3 と同じアドレス。同じ鍵・同じ nonce の偶然。チェーンが違うのでぶつからない） |
+| 置いた tx | 0x6d5f…9bbf（94,380,668 gas・約 0.094 XTZ） |
+| siteURL | https://pixmint.mederu.art/v4 |
+| スタンプの手数料 | 1 XTZ |
+| Sourcify | exact_match |
+
+`scripts/e2e-v4.mjs etherlink-shadownet …` で通しで確認済み（スタンプの手数料・記録・8% の分配・転売）。
+Etherlink はふつうの送金でも約 62 万 gas かかる（21,000 ではない）。e2e の残りを戻す送金は、ガスをチェーンに聞くよう直した。

@@ -39,13 +39,13 @@ const name = process.argv[2];
 const v4x = process.argv[3] === 'v4x';
 const v4 = process.argv[3] === 'v4' || v4x;
 const NAME = v4x ? 'PixMint4X' : v4 ? 'PixMint4' : 'PixMint';
-if ([42793, 127823].includes(net?.id) && !v4x) {
-  console.error('Etherlink には v4x（PixMint4X）を置きます: npm run deploy -- ' + name + ' v4x');
-  process.exit(1);
-}
 const net = name ? NETWORKS[name] : undefined;
 if (name && !net) {
   console.error(`知らないネットワーク: ${name}（${Object.keys(NETWORKS).join(' / ')}）`);
+  process.exit(1);
+}
+if ([42793, 127823].includes(net?.id) && !v4x) {
+  console.error('Etherlink には v4x（PixMint4X）を置きます: npm run deploy -- ' + name + ' v4x');
   process.exit(1);
 }
 const RPC_URL = process.env.RPC_URL || net?.rpc;

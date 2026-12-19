@@ -280,7 +280,7 @@ export function MintPanel({
           <b>{payValue === 0n ? t('mint.free') : `${formatEther(payValue)} ${NATIVE(chainId)}`}</b>
           <span>{t('mint.gas')}</span>
           <b>
-            {fee != null ? t('mint.about', { v: Number(formatEther(fee)).toPrecision(2) }) : '—'}
+            {fee != null ? t('mint.about', { v: Number(formatEther(fee)).toPrecision(2), unit: NATIVE(chainId) }) : '—'}
             {fee != null && fiat(fee, price, lang, chainId) && <span className="dim"> · {fiat(fee, price, lang, chainId)}</span>}
           </b>
           <span>{t('mint.gasUnits')}</span>

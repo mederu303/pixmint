@@ -121,10 +121,12 @@ try {
   const gp = await pub.getGasPrice();
   for (const k of ['A', 'B', 'C']) {
     const b = await bal(W[k]);
-    const keep = gp * 21000n * 3n + parseEther('0.00001'); // L1 費（Base）のぶんも少し残す
+    // 送金のガスはチェーンに聞く（Etherlink は約 62 万。21000 だと足りずに止まる・2026-12-20）
+    const g = await pub.estimateGas({ account: W[k].address, to: owner.address, value: 1n }).catch(() => 21000n);
+    const keep = gp * g * 2n + parseEther('0.00001'); // L1 費（Base）のぶんも少し残す
     if (b <= keep) continue;
     try {
-      const hash = await wallet(W[k]).sendTransaction({ to: owner.address, value: b - keep });
+      const hash = await wallet(W[k]).sendTransaction({ to: owner.address, value: b - keep, gas: g * 2n, gasPrice: gp });
       await pub.waitForTransactionReceipt({ hash });
     } catch (e) {
       console.log(`  (could not return ${k}'s leftover: ${e.shortMessage ?? e.message})`);
