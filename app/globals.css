@@ -475,3 +475,17 @@ button.credits-logo { background: none; border: 0; padding: 0; cursor: pointer; 
 .wallet-chain { margin-left: 8px; font-size: 10px; letter-spacing: 0.06em; color: var(--dim); }
 .mod-note { padding: 8px 10px; border: 1px solid currentColor; line-height: 1.6; }
 .copy-badge { display: inline-block; margin-right: 6px; font: 700 8px/1 var(--font-logo); padding: 2px 4px; border: 1px solid #ff3c5a; color: #ff3c5a; vertical-align: middle; }
+
+/* pixmint code */
+.code-frame { width: 100%; aspect-ratio: 1; border: 0; background: #000; display: block; }
+.code-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.code-card { display: block; color: inherit; text-decoration: none; }
+.code-card .code-frame { pointer-events: none; }
+.code-meta { font-size: 12px; opacity: .75; margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.code-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .code-edit { grid-template-columns: 1fr; } }
+.code-edit textarea { width: 100%; min-height: 420px; font: 12px/1.5 ui-monospace, Menlo, monospace; resize: vertical; box-sizing: border-box; }
+.code-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 13px; }
+.code-form input, .code-form select { width: 100%; box-sizing: border-box; }
+.code-gauge { height: 6px; background: rgba(127,127,127,.25); border-radius: 3px; overflow: hidden; }
+.code-gauge > i { display: block; height: 100%; background: currentColor; }

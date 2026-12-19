@@ -7,7 +7,7 @@ import { Name } from './Name';
 import { Credits } from './Credits';
 import { TEST_WALLETS, TEST_WALLET_KEY } from '../app/providers';
 import { LangToggle, useI18n } from '../lib/i18n';
-import { LABEL, MINT_CHAINS } from '../lib/chains';
+import { CODE_CHAINS, LABEL, MINT_CHAINS } from '../lib/chains';
 import { requestMintChain, useMintChain } from '../lib/mintChain';
 import { TESTNETS } from '../lib/cost';
 
@@ -31,6 +31,11 @@ export function Header() {
         <Link href="/gallery" className={path.startsWith('/gallery') ? 'on' : ''} title={t('nav.worksTip')}>
           {t('nav.works')}
         </Link>
+        {CODE_CHAINS.length > 0 && (
+          <Link href="/code" className={path.startsWith('/code') ? 'on' : ''} title={t('nav.codeTip')}>
+            Code
+          </Link>
+        )}
         <Link href="/help" className={path.startsWith('/help') ? 'on' : ''}>
           {t('nav.help')}
         </Link>

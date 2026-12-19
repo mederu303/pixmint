@@ -38,13 +38,15 @@ if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 const name = process.argv[2];
 const v4x = process.argv[3] === 'v4x';
 const v4 = process.argv[3] === 'v4' || v4x;
-const NAME = v4x ? 'PixMint4X' : v4 ? 'PixMint4' : 'PixMint';
+// code = コードのシリーズとエディション（contracts/PixMintCode.sol = npm run test:code で作る）。全チェーン同じソース
+const isCode = process.argv[3] === 'code';
+const NAME = isCode ? 'PixMintCode' : v4x ? 'PixMint4X' : v4 ? 'PixMint4' : 'PixMint';
 const net = name ? NETWORKS[name] : undefined;
 if (name && !net) {
   console.error(`知らないネットワーク: ${name}（${Object.keys(NETWORKS).join(' / ')}）`);
   process.exit(1);
 }
-if ([42793, 127823].includes(net?.id) && !v4x) {
+if ([42793, 127823].includes(net?.id) && !v4x && !isCode) {
   console.error('Etherlink には v4x（PixMint4X）を置きます: npm run deploy -- ' + name + ' v4x');
   process.exit(1);
 }
@@ -75,10 +77,12 @@ if (MAINNETS.includes(chainId) && process.env.ALLOW_MAINNET !== '1') {
 }
 const wallet = createWalletClient({ account, transport, chain: { id: chainId, name: String(chainId), nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [RPC_URL] } } } });
 const owner = OWNER || account.address;
+// シリーズ作成料の上限（荒らし対策）。Etherlink は XTZ なので 10 XTZ、ほかは 0.01 ETH
+const MAX_SERIES_FEE = (id) => ([42793, 127823].includes(id) ? 10n * 10n ** 18n : 10n ** 16n);
 
 const balance = await pub.getBalance({ address: account.address });
 console.log(`chain ${chainId} / deployer ${account.address} (${formatEther(balance)} ETH) / owner ${owner}`);
-const hash = await wallet.deployContract({ abi: art.abi, bytecode: art.bytecode, args: [owner] });
+const hash = await wallet.deployContract({ abi: art.abi, bytecode: art.bytecode, args: isCode ? [owner, MAX_SERIES_FEE(chainId)] : [owner] });
 console.log(`tx ${hash}`);
 const r = await pub.waitForTransactionReceipt({ hash });
 if (r.status !== 'success') {
@@ -97,4 +101,4 @@ if (v4) {
     console.log('siteURL → https://pixmint.mederu.art/v4');
   } else console.log('※ owner から setSiteURL("https://pixmint.mederu.art/v4") を送ってください');
 }
-console.log(`\n.env.local に:\nNEXT_PUBLIC_PIXMINT${v4 ? '4' : ''}_${chainId}=${r.contractAddress}`);
+console.log(`\n.env.local に:\nNEXT_PUBLIC_PIXMINT${isCode ? 'CODE' : v4 ? '4' : ''}_${chainId}=${r.contractAddress}`);
