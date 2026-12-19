@@ -6,7 +6,7 @@ import { formatEther, parseEther } from 'viem';
 import { useAccount } from 'wagmi';
 import { Wallet } from './Header';
 import { Name } from './Name';
-import { LABEL, deployment, workPath, type Ver } from '../lib/chains';
+import { LABEL, NATIVE, deployment, workPath, type Ver } from '../lib/chains';
 import { STAMP_BPS, findOriginal, readNum, readStampArtists, readWork, svgUrl, type WorkView } from '../lib/contract';
 import { HIDDEN_WORKS, isBlocked, isHidden, workKey } from '../lib/moderation';
 import { useTx } from '../lib/useTx';
@@ -19,7 +19,11 @@ const EXPLORER: Record<number, string> = {
   8453: 'https://basescan.org',
   11155111: 'https://sepolia.etherscan.io',
   84532: 'https://sepolia.basescan.org',
+  42793: 'https://explorer.etherlink.com',
+  127823: 'https://shadownet.explorer.etherlink.com',
 };
+/** Blockscout（Etherlink）は NFT の URL が /token/<コントラクト>/instance/<番号>。Etherscan 系は /nft/<コントラクト>/<番号> */
+const BLOCKSCOUT = [42793, 127823];
 /** OpenSea のチェーン名（テストネットは OpenSea が対応をやめたので無し） */
 const OPENSEA: Record<number, string> = { 1: 'ethereum', 8453: 'base' };
 
@@ -193,26 +197,26 @@ export function WorkPage({ ver }: { ver: Ver }) {
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <span className="note">{t('work.forSale')}</span>
                 <span className="price" style={{ fontSize: 18 }}>
-                  {formatEther(w.price)} ETH
+                  {formatEther(w.price)} {NATIVE(chainId)}
                 </span>
               </div>
               <div className="meta">
                 <span>{t('work.fee')}</span>
-                <b>{formatEther(fee)} ETH</b>
+                <b>{formatEther(fee)} {NATIVE(chainId)}</b>
                 {isSecondary && (
                   <>
                     <span>{t('work.toArtist')}</span>
-                    <b>{formatEther(royalty)} ETH</b>
+                    <b>{formatEther(royalty)} {NATIVE(chainId)}</b>
                   </>
                 )}
                 {toStamps > 0n && (
                   <>
                     <span>{t('work.toStamps', { n: takers })}</span>
-                    <b>{formatEther(toStamps)} ETH</b>
+                    <b>{formatEther(toStamps)} {NATIVE(chainId)}</b>
                   </>
                 )}
                 <span>{t('work.toOwner')}</span>
-                <b>{formatEther(w.price - fee - royalty - toStamps)} ETH</b>
+                <b>{formatEther(w.price - fee - royalty - toStamps)} {NATIVE(chainId)}</b>
               </div>
               {mine ? (
                 <button className="ghost" disabled={tx.busy} onClick={async () => (await tx.send('unlist', [w.id])) && load()}>
@@ -245,7 +249,7 @@ export function WorkPage({ ver }: { ver: Ver }) {
                   placeholder="0.01"
                   style={{ flex: 1 }}
                 />
-                <span className="note">ETH</span>
+                <span className="note">{NATIVE(chainId)}</span>
                 <button
                   disabled={tx.busy || !priceWei || priceWei <= 0n}
                   onClick={async () => (await tx.send('list', [w.id, priceWei])) && (setPriceIn(''), load())}
@@ -266,7 +270,11 @@ export function WorkPage({ ver }: { ver: Ver }) {
             </a>
           )}
           {ex && (
-            <a className="tool" href={`${ex}/nft/${deployment(chainId, ver)!.address}/${w.id}`} target="_blank" rel="noopener noreferrer">
+            <a className="tool" href={
+                BLOCKSCOUT.includes(chainId)
+                  ? `${ex}/token/${deployment(chainId, ver)!.address}/instance/${w.id}`
+                  : `${ex}/nft/${deployment(chainId, ver)!.address}/${w.id}`
+              } target="_blank" rel="noopener noreferrer">
               {ex.replace('https://', '')} ↗
             </a>
           )}

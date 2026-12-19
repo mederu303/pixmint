@@ -7,7 +7,7 @@ import { Name } from './Name';
 import { Credits } from './Credits';
 import { TEST_WALLETS, TEST_WALLET_KEY } from '../app/providers';
 import { LangToggle, useI18n } from '../lib/i18n';
-import { LABEL, PIX_CHAINS } from '../lib/chains';
+import { LABEL, MINT_CHAINS } from '../lib/chains';
 import { requestMintChain, useMintChain } from '../lib/mintChain';
 import { TESTNETS } from '../lib/cost';
 
@@ -46,7 +46,7 @@ export function Header() {
 /** テストネットだけで動いているときの帯（本物のお金ではないことを先に伝える） */
 export function TestnetBanner() {
   const { t } = useI18n();
-  if (!PIX_CHAINS.length || PIX_CHAINS.some((p) => !TESTNETS.includes(p.chain.id))) return null;
+  if (!MINT_CHAINS.length || MINT_CHAINS.some((p) => !TESTNETS.includes(p.chain.id))) return null;
   return (
     <div className="testnet-banner" role="note">
       {t('banner.testnet')}
@@ -87,9 +87,9 @@ export function Wallet() {
     setOpen(false);
     if (isConnected && walletChain !== id && !switching) switchChainAsync({ chainId: id }).catch(() => {});
   };
-  const chainItems = PIX_CHAINS.length > 1 && (
+  const chainItems = MINT_CHAINS.length > 1 && (
     <div className="menu-chains" role="group" aria-label={t('wallet.chain')}>
-      {PIX_CHAINS.map((p) => (
+      {MINT_CHAINS.map((p) => (
         <button key={p.chain.id} className={`ghost ${mintChain === p.chain.id ? 'on' : ''}`} aria-pressed={mintChain === p.chain.id} onClick={() => pickChain(p.chain.id)}>
           {LABEL[p.chain.id]}
         </button>
@@ -134,7 +134,7 @@ export function Wallet() {
       {isConnected && address ? (
         <button className="ghost" onClick={() => setOpen((o) => !o)}>
           <Name address={address} />
-          {PIX_CHAINS.length > 1 && <span className="wallet-chain">{LABEL[mintChain]}</span>}
+          {MINT_CHAINS.length > 1 && <span className="wallet-chain">{LABEL[mintChain]}</span>}
         </button>
       ) : (
         <button onClick={() => setOpen((o) => !o)} disabled={isPending}>

@@ -5,7 +5,7 @@ import { createConfig, http, WagmiProvider } from 'wagmi';
 import { injected, mock, walletConnect } from 'wagmi/connectors';
 import type { Chain } from 'viem';
 import { mainnet } from 'viem/chains';
-import { PIX_CHAINS, rpcTransport } from '../lib/chains';
+import { MINT_CHAINS, PIX_CHAINS, rpcTransport } from '../lib/chains';
 import { I18nProvider } from '../lib/i18n';
 
 // ウォレット: ブラウザ拡張（MetaMask・Rabby・Coinbase Wallet 拡張など）＋ WalletConnect（スマホのウォレットを QR で）。
@@ -33,7 +33,7 @@ const lastTest = (() => {
   }
 })();
 
-const chains = (PIX_CHAINS.length ? PIX_CHAINS.map((p) => p.chain) : [mainnet]) as [Chain, ...Chain[]];
+const chains = (MINT_CHAINS.length ? MINT_CHAINS.map((p) => p.chain) : [mainnet]) as [Chain, ...Chain[]];
 const config = createConfig({
   chains,
   connectors: [

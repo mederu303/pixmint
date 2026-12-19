@@ -6,7 +6,7 @@ import { formatEther, formatGwei, parseEventLogs } from 'viem';
 import { useAccount, useSwitchChain, useWriteContract } from 'wagmi';
 import { Wallet } from './Header';
 import { encodePxm, pxmToSvg, validatePxm, PXM_MAX_RUNS } from '../src/pxm';
-import { LABEL, PIX_CHAINS, deployment, mintVer, workPath } from '../lib/chains';
+import { LABEL, MINT_CHAINS, NATIVE, deployment, mintVer, workPath } from '../lib/chains';
 import { abiOf, client, estimateMintGas, findSameArtEverywhere, readNum, svgUrl } from '../lib/contract';
 import { OP_CHAINS, TESTNETS, fiat, useEthPrice, useMintCosts } from '../lib/cost';
 import { flatten, type PixGrid } from '../lib/pix';
@@ -258,9 +258,9 @@ export function MintPanel({
 
         <div className="stack" style={{ gap: 4 }}>
           <span className="note">{t('mint.chain')}</span>
-          {PIX_CHAINS.length ? (
+          {MINT_CHAINS.length ? (
             <div className="chips">
-              {PIX_CHAINS.map((p) => (
+              {MINT_CHAINS.map((p) => (
                 <button
                   key={p.chain.id}
                   className={`tool ${chainId === p.chain.id ? 'on' : ''}`}
@@ -277,21 +277,21 @@ export function MintPanel({
 
         <div className="meta">
           <span>{t('mint.fee')}</span>
-          <b>{payValue === 0n ? t('mint.free') : `${formatEther(payValue)} ETH`}</b>
+          <b>{payValue === 0n ? t('mint.free') : `${formatEther(payValue)} ${NATIVE(chainId)}`}</b>
           <span>{t('mint.gas')}</span>
           <b>
             {fee != null ? t('mint.about', { v: Number(formatEther(fee)).toPrecision(2) }) : '—'}
-            {fee != null && fiat(fee, price, lang) && <span className="dim"> · {fiat(fee, price, lang)}</span>}
+            {fee != null && fiat(fee, price, lang, chainId) && <span className="dim"> · {fiat(fee, price, lang, chainId)}</span>}
           </b>
           <span>{t('mint.gasUnits')}</span>
           <b>
             {gas.toLocaleString()} gas{gasPrice != null && ` × ${Number(formatGwei(gasPrice)).toPrecision(2)} gwei`}
           </b>
         </div>
-        {PIX_CHAINS.length > 1 && (
+        {MINT_CHAINS.length > 1 && (
           <div className="compare">
             <span className="note">{t('mint.compare')}</span>
-            {PIX_CHAINS.map((p) => {
+            {MINT_CHAINS.map((p) => {
               const c = costs[p.chain.id];
               return (
                 <button
@@ -300,8 +300,8 @@ export function MintPanel({
                   onClick={() => onChain(p.chain.id)}
                 >
                   <span>{LABEL[p.chain.id]}</span>
-                  <b>{c?.total != null ? `${Number(formatEther(c.total)).toPrecision(2)} ETH` : '…'}</b>
-                  <span className="dim">{c?.total != null ? fiat(c.total, price, lang) ?? '' : ''}</span>
+                  <b>{c?.total != null ? `${Number(formatEther(c.total)).toPrecision(2)} ${NATIVE(p.chain.id)}` : '…'}</b>
+                  <span className="dim">{c?.total != null ? fiat(c.total, price, lang, p.chain.id) ?? '' : ''}</span>
                 </button>
               );
             })}

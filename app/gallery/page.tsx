@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { formatEther } from 'viem';
-import { LABEL, PIX4_CHAINS, PIX_CHAINS, workPath, type PixChain } from '../../lib/chains';
+import { LABEL, NATIVE, PIX4_CHAINS, PIX_CHAINS, workPath, type PixChain } from '../../lib/chains';
 import { Name } from '../../components/Name';
 import { useI18n } from '../../lib/i18n';
 import { readNum, readTotal, readWork, svgUrl, type WorkView } from '../../lib/contract';
@@ -57,7 +57,7 @@ export default function Gallery() {
   const [workError, setWorkError] = useState<string | null>(null); // 件数は読めたのに作品が読めなかったとき（こちらはいつも出す）
   const [feeBps, setFeeBps] = useState<bigint | null>(null);
   useEffect(() => {
-    if (PIX_CHAINS[0]) readNum(PIX_CHAINS[0].chain.id, 'feeBps').then(setFeeBps).catch(() => {});
+    if (DEPLOYS[0]) readNum(DEPLOYS[0].chain.id, 'feeBps', DEPLOYS[0].ver).then(setFeeBps).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -155,7 +155,11 @@ export default function Gallery() {
       artists: new Set(list.map((w) => w.creator.toLowerCase())).size,
       owners: new Set(list.map((w) => w.owner.toLowerCase())).size,
       listed: listed.length,
-      floor: listed.length ? listed.reduce((m, w) => (w.price < m ? w.price : m), listed[0].price) : null,
+      // 最安値は ETH の出品だけで比べる（Etherlink の XTZ とは単位が違う）
+      floor: (() => {
+        const eth = listed.filter((w) => NATIVE(w.chainId) === 'ETH');
+        return eth.length ? eth.reduce((m, w) => (w.price < m ? w.price : m), eth[0].price) : null;
+      })(),
     };
   }, [list]);
 
@@ -271,7 +275,7 @@ export default function Gallery() {
                 {w.title}
                 {w.stamp && <span className="stamp-badge small">{t('work.stampBadge')}</span>}
               </span>
-              {w.price > 0n && <span className="price">{formatEther(w.price)} ETH</span>}
+              {w.price > 0n && <span className="price">{formatEther(w.price)} {NATIVE(w.chainId)}</span>}
             </div>
             <div className="t note" style={{ paddingTop: 0 }}>
               <Name address={w.creator} chainId={w.chainId} />

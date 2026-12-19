@@ -9,7 +9,7 @@
 // RPC は NEXT_PUBLIC_RPC_<chainId> で上書きできる（無ければ viem の公開 RPC）。
 // ※ Next はビルド時に process.env.NEXT_PUBLIC_* を文字列で埋め込むので、動的なキーでは読めない。全部書き出す。
 import { fallback, http, type Chain, type HttpTransportConfig, type Transport } from 'viem';
-import { base, baseSepolia, hardhat, mainnet, sepolia } from 'viem/chains';
+import { base, baseSepolia, etherlink, etherlinkShadownetTestnet, hardhat, mainnet, sepolia } from 'viem/chains';
 
 type Hex = `0x${string}`;
 
@@ -18,6 +18,9 @@ const ENV: Record<number, { address?: string; rpc?: string }> = {
   8453: { address: process.env.NEXT_PUBLIC_PIXMINT_8453, rpc: process.env.NEXT_PUBLIC_RPC_8453 },
   11155111: { address: process.env.NEXT_PUBLIC_PIXMINT_11155111, rpc: process.env.NEXT_PUBLIC_RPC_11155111 },
   84532: { address: process.env.NEXT_PUBLIC_PIXMINT_84532, rpc: process.env.NEXT_PUBLIC_RPC_84532 },
+  // Etherlink（Tezos の EVM L2）は v4 だけ。v3 のアドレスは無い（2026-12-20）
+  42793: { address: undefined, rpc: process.env.NEXT_PUBLIC_RPC_42793 },
+  127823: { address: undefined, rpc: process.env.NEXT_PUBLIC_RPC_127823 },
   31337: { address: process.env.NEXT_PUBLIC_PIXMINT_31337, rpc: process.env.NEXT_PUBLIC_RPC_31337 },
 };
 
@@ -26,13 +29,15 @@ const ENV4: Record<number, string | undefined> = {
   8453: process.env.NEXT_PUBLIC_PIXMINT4_8453,
   11155111: process.env.NEXT_PUBLIC_PIXMINT4_11155111,
   84532: process.env.NEXT_PUBLIC_PIXMINT4_84532,
+  42793: process.env.NEXT_PUBLIC_PIXMINT4_42793,
+  127823: process.env.NEXT_PUBLIC_PIXMINT4_127823,
   31337: process.env.NEXT_PUBLIC_PIXMINT4_31337,
 };
 
 /** コントラクトの版。3 = スタンプ無し（最初のメインネット）/ 4 = スタンプ入り */
 export type Ver = 3 | 4;
 
-const CHAINS: Chain[] = [mainnet, base, sepolia, baseSepolia, hardhat];
+const CHAINS: Chain[] = [mainnet, base, etherlink, sepolia, baseSepolia, etherlinkShadownetTestnet, hardhat];
 
 /** 画面に出す短い名前 */
 export const LABEL: Record<number, string> = {
@@ -40,6 +45,8 @@ export const LABEL: Record<number, string> = {
   8453: 'Base',
   11155111: 'Sepolia',
   84532: 'Base Sepolia',
+  42793: 'Etherlink',
+  127823: 'Etherlink Shadownet',
   31337: 'Local',
 };
 
@@ -62,6 +69,14 @@ export const PIX4_CHAINS: PixChain[] = CHAINS.filter((c) => /^0x[0-9a-fA-F]{40}$
   ver: 4 as Ver,
 }));
 
+/** ミントできるチェーン（チェーンごとに 1 つ。v4 があれば v4、無ければ v3）。チェーンを選ぶ画面はこれを使う */
+export const MINT_CHAINS: PixChain[] = CHAINS.map(
+  (c) => PIX4_CHAINS.find((p) => p.chain.id === c.id) ?? PIX_CHAINS.find((p) => p.chain.id === c.id),
+).filter((p): p is PixChain => !!p);
+
+/** そのチェーンのお金の単位（Etherlink は XTZ、ほかは ETH） */
+export const NATIVE = (chainId: number) => CHAINS.find((c) => c.id === chainId)?.nativeCurrency.symbol ?? 'ETH';
+
 /** 新しいミントを置く版（v4 があれば v4） */
 export const mintVer = (chainId: number): Ver => (PIX4_CHAINS.some((p) => p.chain.id === chainId) ? 4 : 3);
 
@@ -76,6 +91,8 @@ const BACKUP_RPC: Record<number, string[]> = {
   8453: ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.drpc.org'],
   11155111: ['https://ethereum-sepolia-rpc.publicnode.com'],
   84532: ['https://sepolia.base.org', 'https://base-sepolia-rpc.publicnode.com'],
+  42793: ['https://node.mainnet.etherlink.com'],
+  127823: ['https://node.shadownet.etherlink.com'],
 };
 
 /** RPC の読み先: NEXT_PUBLIC_RPC_<id> → 予備の公開 RPC → viem の既定。順に試す */

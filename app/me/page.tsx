@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
 import { Wallet } from '../../components/Header';
 import { Name } from '../../components/Name';
-import { LABEL, PIX_CHAINS, deployment, mintVer } from '../../lib/chains';
+import { LABEL, MINT_CHAINS, deployment, mintVer } from '../../lib/chains';
 import { abiOf, client } from '../../lib/contract';
 import { forgetName, isSafeDisplayName } from '../../lib/names';
 import { useTx } from '../../lib/useTx';
@@ -17,7 +17,7 @@ export default function Me() {
   const { address } = useAccount();
   // 表示名はチェーンごとに保存される。既定は手数料の安い Base（あれば）
   const [chainId, setChainId] = useState<number>(
-    (PIX_CHAINS.find((p) => p.chain.id === 8453 || p.chain.id === 84532) ?? PIX_CHAINS[0])?.chain.id ?? 0,
+    (MINT_CHAINS.find((p) => p.chain.id === 8453 || p.chain.id === 84532) ?? MINT_CHAINS[0])?.chain.id ?? 0,
   );
   const [current, setCurrent] = useState<Record<number, string>>({});
   const [name, setName] = useState('');
@@ -28,7 +28,7 @@ export default function Me() {
   useEffect(() => {
     if (!address) return;
     Promise.all(
-      PIX_CHAINS.map(async (p) => {
+      MINT_CHAINS.map(async (p) => {
         try {
           const v = mintVer(p.chain.id);
           const n = (await client(p.chain.id).readContract({
@@ -71,7 +71,7 @@ export default function Me() {
         <b>
           <Name address={address} refresh={refresh} />
         </b>
-        {PIX_CHAINS.map((p) => (
+        {MINT_CHAINS.map((p) => (
           <span key={p.chain.id} style={{ display: 'contents' }}>
             <span>{t('me.onChain', { chain: LABEL[p.chain.id] })}</span>
             <b>{current[p.chain.id] || '—'}</b>
@@ -87,7 +87,7 @@ export default function Me() {
         <div className="stack" style={{ gap: 4 }}>
           <span className="note">{t('me.saveChain')}</span>
           <div className="chips">
-            {PIX_CHAINS.map((p) => (
+            {MINT_CHAINS.map((p) => (
               <button
                 key={p.chain.id}
                 className={`tool ${chainId === p.chain.id ? 'on' : ''}`}

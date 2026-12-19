@@ -5,7 +5,7 @@
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { formatEther } from 'viem';
-import { LABEL, workPath, type Ver } from '../lib/chains';
+import { LABEL, NATIVE, workPath, type Ver } from '../lib/chains';
 import { readWork, svgUrl, type WorkView } from '../lib/contract';
 
 /** X のツイートの中に埋め込まれる画面（v3: /l/embed/<chain>/<id>・v4: /l/embed/v4/<chain>/<id>） */
@@ -27,7 +27,7 @@ export function Embed({ ver }: { ver: Ver }) {
       </div>
       <div className="embed-bar">
         <b>{w ? w.title || `#${id}` : `#${id}`}</b>
-        {w && w.price > 0n && <span>· {formatEther(w.price)} ETH</span>}
+        {w && w.price > 0n && <span>· {formatEther(w.price)} {NATIVE(chainId)}</span>}
         <span className="embed-chain">ON-CHAIN · {LABEL[chainId] ?? ''}</span>
         <a href={page} target="_blank" rel="noopener noreferrer" aria-label="Open on pixmint">
           ↗

@@ -14,6 +14,8 @@ const EXPLORER: Record<number, string> = {
   8453: 'https://basescan.org/address/',
   11155111: 'https://sepolia.etherscan.io/address/',
   84532: 'https://sepolia.basescan.org/address/',
+  42793: 'https://explorer.etherlink.com/address/',
+  127823: 'https://shadownet.explorer.etherlink.com/address/',
 };
 
 const LINKS = [

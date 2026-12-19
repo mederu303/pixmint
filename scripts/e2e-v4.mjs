@@ -13,6 +13,8 @@ import { encodePxm } from '../src/pxm.ts';
 const NETWORKS = {
   sepolia: { id: 11155111, rpc: 'https://ethereum-sepolia-rpc.publicnode.com' },
   'base-sepolia': { id: 84532, rpc: 'https://sepolia.base.org' },
+  // Etherlink はガスの数字が大きい（データの費用がガスに入る）ので、配る額を多めに（FUND で変えられる）
+  'etherlink-shadownet': { id: 127823, rpc: 'https://node.shadownet.etherlink.com', fund: '0.3' },
 };
 process.loadEnvFile(new URL('../.env.deploy', import.meta.url));
 const [name, address, keyFile] = process.argv.slice(2);
@@ -63,7 +65,7 @@ const pxm = (size, colors) => toHex(encodePxm(blob(size, colors), '#0a0a1a'));
 
 try {
   // 1. 少しだけ ETH を配る
-  const fund = parseEther('0.0006');
+  const fund = parseEther(process.env.FUND || net.fund || '0.0006');
   for (const k of ['A', 'B', 'C']) {
     const hash = await wallet(owner).sendTransaction({ to: W[k].address, value: fund });
     await pub.waitForTransactionReceipt({ hash });

@@ -25,8 +25,11 @@ const NETWORKS = {
   'base-sepolia': { id: 84532, rpc: 'https://sepolia.base.org' },
   mainnet: { id: 1, rpc: 'https://ethereum-rpc.publicnode.com' },
   base: { id: 8453, rpc: 'https://mainnet.base.org' },
+  // Etherlink（Tezos の EVM L2。お金は XTZ）。v4 だけ置く（2026-12-20）
+  'etherlink-shadownet': { id: 127823, rpc: 'https://node.shadownet.etherlink.com' },
+  etherlink: { id: 42793, rpc: 'https://node.mainnet.etherlink.com' },
 };
-const MAINNETS = [1, 8453];
+const MAINNETS = [1, 8453, 42793];
 
 const envFile = new URL('../.env.deploy', import.meta.url);
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
