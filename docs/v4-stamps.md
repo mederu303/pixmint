@@ -172,3 +172,19 @@ ERC-2981 の `royaltyInfo` は **受け取り先が 1 つだけ**。スタンプ
 
 - [ ] 外での売買（OpenSea）は分けない（案 1）で始めるか
 - [ ] Pix のスタンプ一覧の UI（公式の下にみんなのスタンプ。並び順・探し方）
+
+## Etherlink（2026-12-20・作業中）
+
+Tezos の EVM L2。お金は XTZ。**v4 をそのまま置く**（ETH・Base と同じバイトコード。Sourcify も Etherlink 本番・Shadownet に対応）。v3 は置かない。
+
+| チェーン | チェーン ID | RPC | エクスプローラー |
+|---|---|---|---|
+| Etherlink（本番） | 42793 | https://node.mainnet.etherlink.com | https://explorer.etherlink.com（Blockscout） |
+| Etherlink Shadownet（テスト） | 127823 | https://node.shadownet.etherlink.com | https://shadownet.explorer.etherlink.com |
+
+- **スタンプの手数料は 0.01 XTZ**（v4 の上限 `MAX_STAMP_PRICE = 0.01` はそのチェーンのお金の単位なので、Etherlink では 0.01 XTZ が上限。masa さん「0.01 XTZ でよい」）。置いたあとに `setStampPrice(0.01 ether)`。
+- 置く処理の見積もりは約 9,400 万ガス（Etherlink はデータの費用をガスに含める。実行は 3,000 万ガス以内で通る）。1 gwei なら約 0.094 XTZ。
+- 1 XTZ のドル価格は、Etherlink 本番の RedStone のフィード `0xe92c00BC72dD12e26E61212c04E8D93aa09624F2`（Chainlink 形式・8 桁）。
+- ウォレットはブラウザ拡張（mederuX のベータと同じ考え方。WalletConnect はカスタムチェーンのモバイルでは使えない）。
+- objkt が Etherlink の ERC-721 に対応しているかは未確認。作品ページのマーケットのリンクは、今はエクスプローラーだけ。
+- 手順: デプロイ用の鍵に XTZ を入れる → `npm run deploy -- etherlink-shadownet v4` → `setStampPrice(0.01 XTZ)` → `scripts/e2e-v4.mjs etherlink-shadownet …` → `.env.local` に `NEXT_PUBLIC_PIXMINT4_127823` → 画面で確認 → 本番（`ALLOW_MAINNET=1 … etherlink v4`）→ Sourcify → Vercel に `NEXT_PUBLIC_PIXMINT4_42793`
