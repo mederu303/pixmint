@@ -1,7 +1,7 @@
 // pixmint — コントラクトのソースを Sourcify で公開する（API キー不要。Etherscan / Blockscout も Sourcify の結果を読む）
 //
 //   node scripts/verify-sourcify.mjs <chainId> <PixMint のアドレス> [deploy の tx ハッシュ] [v4]
-//   v4 を付けると contracts/PixMint4.sol（lib/PixMint4.json）
+//   v4 を付けると contracts/PixMint4.sol（lib/PixMint4.json）、v4x なら contracts/PixMint4X.sol（Etherlink 用）
 //
 // test/run.mjs と同じ設定（solc-js・optimizer 200・evmVersion cancun）でビルドしたものを送る
 import fs from 'node:fs';
@@ -10,9 +10,8 @@ import { createRequire } from 'node:module';
 import solc from 'solc';
 
 const [chainId, address, txHash, verArg] = process.argv.slice(2);
-const v4 = verArg === 'v4';
-const FILE = v4 ? 'PixMint4.sol' : 'PixMint.sol';
-const NAME = v4 ? 'PixMint4' : 'PixMint';
+const NAME = verArg === 'v4x' ? 'PixMint4X' : verArg === 'v4' ? 'PixMint4' : 'PixMint';
+const FILE = `${NAME}.sol`;
 if (!chainId || !/^0x[0-9a-fA-F]{40}$/.test(address ?? '')) {
   console.error('使い方: node scripts/verify-sourcify.mjs <chainId> 0x<PixMint> [deploy tx]');
   process.exit(1);
@@ -38,7 +37,7 @@ const out = JSON.parse(
 const errs = (out.errors ?? []).filter((e) => e.severity === 'error');
 if (errs.length) throw new Error(errs.map((e) => e.formattedMessage).join('\n'));
 const built = '0x' + out.contracts[FILE][NAME].evm.bytecode.object;
-const committed = JSON.parse(fs.readFileSync(path.join(root, v4 ? 'lib/PixMint4.json' : 'lib/PixMint.json'))).bytecode;
+const committed = JSON.parse(fs.readFileSync(path.join(root, `lib/${NAME}.json`))).bytecode;
 if (built !== committed) throw new Error('lib/PixMint.json と今のソースのビルド結果が違います（npm test で作り直してから）');
 
 const compilerVersion = solc.version().replace('.Emscripten.clang', '');

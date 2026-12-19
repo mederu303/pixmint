@@ -1,5 +1,6 @@
 // pixmint v4 — スタンプのテスト（コンパイル → ローカル EVM）
-// 実行: node --experimental-strip-types test/run4.mjs
+// 実行: node --experimental-strip-types test/run4.mjs        … contracts/PixMint4.sol（Ethereum・Base）
+//       VARIANT=x node --experimental-strip-types test/run4.mjs … contracts/PixMint4X.sol（Etherlink。スタンプの手数料の上限だけ違う）
 //   スタンプのミント・使ったスタンプの記録・売れたときの 8% の等分・trait・受け取りを拒む作者・最悪の場合のガス
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,12 +13,14 @@ import { encodeFunctionData, decodeFunctionResult, encodeDeployData } from 'viem
 import { encodePxm, pxmToSvg } from '../src/pxm.ts';
 
 const require = createRequire(import.meta.url);
+const NAME = process.env.VARIANT === 'x' ? 'PixMint4X' : 'PixMint4';
+const CAP = NAME === 'PixMint4X' ? 10n * 10n ** 18n : 10n ** 16n; // スタンプの手数料の上限（10 XTZ / 0.01 ETH）
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
 // ── compile ──
 const input = {
   language: 'Solidity',
-  sources: { 'PixMint4.sol': { content: fs.readFileSync(path.join(root, 'contracts/PixMint4.sol'), 'utf8') } },
+  sources: { [`${NAME}.sol`]: { content: fs.readFileSync(path.join(root, `contracts/${NAME}.sol`), 'utf8') } },
   settings: { optimizer: { enabled: true, runs: 200 }, evmVersion: 'cancun', outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object'] } } },
 };
 const out = JSON.parse(solc.compile(JSON.stringify(input), { import: (p) => ({ contents: fs.readFileSync(require.resolve(p), 'utf8') }) }));
@@ -26,11 +29,12 @@ if (errs.length) {
   console.error(errs.map((e) => e.formattedMessage).join('\n'));
   process.exit(1);
 }
-const C = out.contracts['PixMint4.sol'].PixMint4;
+const C = out.contracts[`${NAME}.sol`][NAME];
+console.log(`contract: ${NAME}`);
 const abi = C.abi;
 const runtime = C.evm.deployedBytecode.object.length / 2;
 console.log(`compiled: runtime ${runtime} bytes`);
-fs.writeFileSync(path.join(root, 'lib/PixMint4.json'), JSON.stringify({ abi, bytecode: '0x' + C.evm.bytecode.object }));
+fs.writeFileSync(path.join(root, `lib/${NAME}.json`), JSON.stringify({ abi, bytecode: '0x' + C.evm.bytecode.object }));
 
 // ── vm ──
 const common = new Common({ chain: Chain.Mainnet, hardfork: Hardfork.Cancun });
@@ -106,7 +110,9 @@ check('accept stamp name 30 bytes (日本語10文字)', (await tx('mintStamp', [
 // スタンプの手数料（荒らし対策）
 check('stampPrice starts at 0', (await view('stampPrice')).v === 0n);
 check('non-owner cannot set stampPrice', !(await tx('setStampPrice', [E / 1000n], { from: bob })).ok);
-check('stampPrice cap 0.01 ETH', !(await tx('setStampPrice', [E / 100n + 1n])).ok);
+check(`stampPrice cap = ${Number(CAP) / 1e18} (contract says ${Number((await view('MAX_STAMP_PRICE')).v) / 1e18})`, (await view('MAX_STAMP_PRICE')).v === CAP);
+check('stampPrice above the cap reverts', !(await tx('setStampPrice', [CAP + 1n])).ok);
+check('stampPrice at the cap is allowed', (await tx('setStampPrice', [CAP])).ok);
 check('owner sets stampPrice 0.001 ETH', (await tx('setStampPrice', [E / 1000n])).ok);
 check('stamp without the fee reverts', !(await tx('mintStamp', [art(16), 'free?', 0], { from: bob })).ok);
 const pf0 = (await view('platformBalance')).v;

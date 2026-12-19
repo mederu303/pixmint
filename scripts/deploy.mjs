@@ -3,6 +3,7 @@
 //   npm run deploy -- sepolia            # Sepolia
 //   npm run deploy -- base-sepolia       # Base Sepolia
 //   npm run deploy -- sepolia v4         # v4（スタンプ入り。lib/PixMint4.json = npm run test:v4 で作る）
+//   npm run deploy -- etherlink-shadownet v4x  # Etherlink 用の v4（PixMint4X。スタンプの手数料の上限だけ 10 XTZ）
 //
 // 秘密鍵と owner は .env.deploy に書く（git には入らない。画面にも出さない）:
 //   PRIVATE_KEY=0x...
@@ -35,7 +36,13 @@ const envFile = new URL('../.env.deploy', import.meta.url);
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
 const name = process.argv[2];
-const v4 = process.argv[3] === 'v4';
+const v4x = process.argv[3] === 'v4x';
+const v4 = process.argv[3] === 'v4' || v4x;
+const NAME = v4x ? 'PixMint4X' : v4 ? 'PixMint4' : 'PixMint';
+if ([42793, 127823].includes(net?.id) && !v4x) {
+  console.error('Etherlink には v4x（PixMint4X）を置きます: npm run deploy -- ' + name + ' v4x');
+  process.exit(1);
+}
 const net = name ? NETWORKS[name] : undefined;
 if (name && !net) {
   console.error(`知らないネットワーク: ${name}（${Object.keys(NETWORKS).join(' / ')}）`);
@@ -52,7 +59,7 @@ if (OWNER && !isAddress(OWNER)) {
   process.exit(1);
 }
 
-const art = JSON.parse(fs.readFileSync(new URL(v4 ? '../lib/PixMint4.json' : '../lib/PixMint.json', import.meta.url)));
+const art = JSON.parse(fs.readFileSync(new URL(`../lib/${NAME}.json`, import.meta.url)));
 // MetaMask が書き出す鍵は 0x なし
 const account = privateKeyToAccount(PRIVATE_KEY.startsWith('0x') ? PRIVATE_KEY : `0x${PRIVATE_KEY}`);
 const transport = http(RPC_URL);
@@ -81,7 +88,7 @@ if (r.status !== 'success') {
 // Base などの OP 系は L1 データ費が別にかかる（viem の既定の整形では落ちるので生の receipt から読む）
 const raw = await pub.request({ method: 'eth_getTransactionReceipt', params: [hash] });
 const fee = r.gasUsed * r.effectiveGasPrice + BigInt(raw.l1Fee ?? 0);
-console.log(`${v4 ? 'PixMint4' : 'PixMint'}: ${r.contractAddress}  (gas ${r.gasUsed}, fee ${formatEther(fee)} ETH, block ${r.blockNumber})`);
+console.log(`${NAME}: ${r.contractAddress}  (gas ${r.gasUsed}, fee ${formatEther(fee)} ETH, block ${r.blockNumber})`);
 // v4 は作品ページが /v4/<chainId>/<id> なので、tokenURI の external_url もそこを指すようにする（owner = デプロイした鍵のときだけ送れる）
 if (v4) {
   if (owner.toLowerCase() === account.address.toLowerCase()) {
