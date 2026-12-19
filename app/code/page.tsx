@@ -6,23 +6,20 @@ import { formatEther } from 'viem';
 import { CodeFrame } from '../../components/CodeFrame';
 import { Name } from '../../components/Name';
 import { LABEL, NATIVE } from '../../lib/chains';
-import { allSeries, readCode, sampleHash, seriesPath, type SeriesView } from '../../lib/code';
+import { allSeries, sampleHash, seriesPath, type SeriesView } from '../../lib/code';
 import { CODE_TEXT } from '../../lib/codeText';
 import { isBlocked } from '../../lib/moderation';
 import { useI18n } from '../../lib/i18n';
 import { editionHtml } from '../../src/codePrelude';
 
 
-function SeriesCard({ s }: { s: SeriesView }) {
+function SeriesCard({ s }: { s: SeriesView & { code: string } }) {
   const { lang } = useI18n();
   const L = CODE_TEXT[lang];
-  const [html, setHtml] = useState<string | null>(null);
-  useEffect(() => {
-    readCode(s.chainId, s.id).then((c) => setHtml(editionHtml(c, sampleHash(s.id), 0, Number(s.id), s.maxSupply)), () => {});
-  }, [s.chainId, s.id, s.maxSupply]);
+  const html = editionHtml(s.code, sampleHash(s.id), 0, Number(s.id), s.maxSupply);
   return (
     <Link className="code-card" href={seriesPath(s.chainId, s.id)}>
-      {html ? <CodeFrame html={html} title={s.title} /> : <div className="code-frame" />}
+      <CodeFrame html={html} title={s.title} />
       <div className="code-meta">
         <b>{s.title}</b>
         <span>{LABEL[s.chainId]}</span>
@@ -40,9 +37,9 @@ function SeriesCard({ s }: { s: SeriesView }) {
 export default function CodeIndex() {
   const { lang } = useI18n();
   const L = CODE_TEXT[lang];
-  const [list, setList] = useState<SeriesView[] | null>(null);
+  const [list, setList] = useState<Awaited<ReturnType<typeof allSeries>> | null>(null);
   useEffect(() => {
-    allSeries().then((l) => setList(l.filter((s) => !isBlocked(s.creator))));
+    allSeries().then((l) => setList(l.filter((s) => !isBlocked(s.creator) && !s.copyOf)));
   }, []);
   return (
     <div className="stack">

@@ -72,27 +72,52 @@ export const readTotals = async (chainId: number) => ({
 });
 export const readSeriesFee = (chainId: number) => rd<bigint>(chainId, 'seriesFee');
 
-/** シリーズのエディション（トークン id）。EditionMinted のログから */
-export async function seriesEditions(chainId: number, sid: bigint): Promise<{ id: bigint; number: number }[]> {
-  const total = await rd<bigint>(chainId, 'totalMinted');
-  const ids = Array.from({ length: Number(total) }, (_, i) => BigInt(i + 1));
-  const rows = await Promise.all(ids.map((id) => rd<[number, number, Hex]>(chainId, 'tokens', [id]).then((t) => ({ id, s: t[0], number: t[1] }))));
-  return rows.filter((r) => BigInt(r.s) === sid).map(({ id, number }) => ({ id, number }));
+/** シリーズのエディション（新しい順に最大 limit 件）。新しいトークンから順に見て、scan 件まで探す */
+export async function seriesEditions(chainId: number, sid: bigint, limit = 24, scan = 400): Promise<{ id: bigint; number: number; seed: Hex }[]> {
+  const total = Number(await rd<bigint>(chainId, 'totalMinted'));
+  const out: { id: bigint; number: number; seed: Hex }[] = [];
+  for (let hi = total; hi >= 1 && out.length < limit && total - hi < scan; hi -= 50) {
+    const ids = Array.from({ length: Math.min(50, hi) }, (_, i) => BigInt(hi - i));
+    const rows = await Promise.all(ids.map((id) => rd<[number, number, Hex]>(chainId, 'tokens', [id]).then((t) => ({ id, s: t[0], number: t[1], seed: t[2] }))));
+    for (const r of rows) if (BigInt(r.s) === sid && out.length < limit) out.push({ id: r.id, number: r.number, seed: r.seed });
+  }
+  return out;
 }
 
-/** 全チェーンのシリーズ（新しい順） */
-export async function allSeries(): Promise<SeriesView[]> {
+/** 全チェーンのシリーズ（新しい順）。code も読み、先に別の作家が出した同じコードなら copyOf にその場所を入れる */
+export async function allSeries(): Promise<(SeriesView & { code: string; copyOf?: { chainId: number; id: bigint } })[]> {
   const per = await Promise.all(
     CODE_CHAINS.map(async (p) => {
       try {
         const n = await rd<bigint>(p.chain.id, 'totalSeries');
-        return Promise.all(Array.from({ length: Number(n) }, (_, i) => readSeries(p.chain.id, BigInt(i + 1))));
+        return Promise.all(
+          Array.from({ length: Number(n) }, async (_, i) => {
+            const id = BigInt(i + 1);
+            const [s, code] = await Promise.all([readSeries(p.chain.id, id), readCode(p.chain.id, id)]);
+            return { ...s, code };
+          }),
+        );
       } catch {
         return [];
       }
     }),
   );
-  return per.flat().sort((a, b) => b.createdAt - a.createdAt);
+  const all = per.flat().sort((a, b) => a.createdAt - b.createdAt);
+  const first = new Map<string, (typeof all)[number]>();
+  const out = all.map((s) => {
+    const f = first.get(s.code);
+    if (!f) {
+      first.set(s.code, s);
+      return s;
+    }
+    return f.creator.toLowerCase() === s.creator.toLowerCase() ? s : { ...s, copyOf: { chainId: f.chainId, id: f.id } };
+  });
+  return out.reverse();
+}
+
+/** 同じコードのシリーズ（全チェーン）。作成前のコピー確認に使う */
+export async function findSameCode(code: string): Promise<{ chainId: number; id: bigint; creator: Hex }[]> {
+  return (await allSeries()).filter((s) => s.code === code).map(({ chainId, id, creator }) => ({ chainId, id, creator }));
 }
 
 export const seriesPath = (chainId: number, sid: bigint | number) => `/code/s/${chainId}/${sid}`;

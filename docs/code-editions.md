@@ -32,5 +32,13 @@ masa の決定（2026-12-20）: 載せるチェーンは 3 つとも（Ethereum�
 - シリーズページ（mint ボタン・発行数）とエディションページ（sandbox iframe、CSP で通信なし）
 - `/code/<chain>/<id>/image.png`: エディションの静止画。headless で描いて保存する方法を検討する
   - 例: Vercel 上の Chromium で 1 コマ撮ってキャッシュ。重ければ、mint 後にブラウザが撮った PNG を送る形
-- コピー対策: `SeriesCreated` の codeHash が同じものを検出する。hide / block は `lib/moderation.ts` に足す
-- 先に Sepolia・Base Sepolia・Etherlink Shadownet にデプロイして通しで試す
+- コピー対策（サイトだけ。コントラクトは止めない）: 同じコードのシリーズが別の作家のものなら、作成ボタンを止める。
+  あとから出たコピーは一覧から外し、シリーズのページでは mint できなくする。hide / block は `lib/moderation.ts`
+- 一覧用の画像 `…/image.png` は、seed から決まる 16×16 の模様にシリーズ名と番号を入れたカード（コードはサーバーで動かさない）
+
+## テストネット（2026-12-20 デプロイ。owner = deployer 0xC9DE…0C08）
+| チェーン | アドレス |
+|---|---|
+| Sepolia | 0x0e0c5e6f912ccec52e0cd56a660d5a2efbc4e27e |
+| Base Sepolia | 0xfa59e72c065b4b4d2f72ef20b8dbe92665b7fb0c（試しのシリーズ #1 と エディション 2 枚） |
+| Etherlink Shadownet | 0x458e562a5c2bb515ec19b71b6534d46e9082d992 |

@@ -46,6 +46,7 @@ export const CODE_TEXT = {
     listed: 'Listed',
     connect: 'Connect a wallet',
     explorer: 'Explorer',
+    copyOf: 'This series is a copy of another artist\u2019s code and cannot be minted on pixmint. Original:',
     copyWarn: 'The same code already exists as a series. Copies of other artists\u2019 code cannot be minted here.',
   },
   ja: {
@@ -94,6 +95,7 @@ export const CODE_TEXT = {
     listed: '出品中',
     connect: 'ウォレットをつなぐ',
     explorer: 'エクスプローラ',
+    copyOf: 'このシリーズはほかの作家のコードのコピーなので、pixmint では mint できません。元の作品:',
     copyWarn: '同じコードのシリーズがすでにあります。ほかの作家のコードのコピーは、ここでは作れません。',
   },
 } as const;

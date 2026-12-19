@@ -9,7 +9,7 @@ import { CodeFrame } from '../../../../../components/CodeFrame';
 import { Wallet } from '../../../../../components/Header';
 import { Name } from '../../../../../components/Name';
 import { LABEL, NATIVE, codeChain } from '../../../../../lib/chains';
-import { CODE_ABI, editionPath, readCode, readEdition, readSeries, seriesEditions, useCodeTx, type SeriesView } from '../../../../../lib/code';
+import { CODE_ABI, allSeries, editionPath, readCode, readSeries, seriesPath, seriesEditions, useCodeTx, type SeriesView } from '../../../../../lib/code';
 import { CODE_TEXT } from '../../../../../lib/codeText';
 import { isBlocked } from '../../../../../lib/moderation';
 import { useI18n } from '../../../../../lib/i18n';
@@ -30,14 +30,20 @@ export default function SeriesPage() {
   const [hash, setHash] = useState('0x' + '0'.repeat(64));
   const [eds, setEds] = useState<{ id: bigint; number: number; seed: string }[]>([]);
   const [newPrice, setNewPrice] = useState('');
+  const [copyOf, setCopyOf] = useState<{ chainId: number; id: bigint } | null>(null);
 
   const load = useCallback(() => {
     if (!codeChain(chainId) || !sid) return setErr(true);
     readSeries(chainId, sid).then(setS, () => setErr(true));
-    readCode(chainId, sid).then(setCode, () => {});
-    seriesEditions(chainId, sid)
-      .then((l) => Promise.all(l.slice(-24).reverse().map(async (e) => ({ ...e, seed: (await readEdition(chainId, e.id)).seed }))))
-      .then(setEds, () => {});
+    readCode(chainId, sid).then((c) => {
+      setCode(c);
+      // 先に別の作家が同じコードを出していたら、これはコピー。mint させない
+      allSeries().then((l) => {
+        const me = l.find((x) => x.chainId === chainId && x.id === sid);
+        setCopyOf(me?.copyOf ?? null);
+      }, () => {});
+    }, () => {});
+    seriesEditions(chainId, sid).then(setEds, () => {});
   }, [chainId, sid]);
   useEffect(load, [load]);
   useEffect(() => setHash(randomHash()), []);
@@ -86,7 +92,11 @@ export default function SeriesPage() {
             <span>{L.royalty}</span>
             <span>{s.royaltyBps / 100}%</span>
           </div>
-          {isBlocked(s.creator) ? <p className="note bad">{L.blocked}</p> : soldOut ? <p className="note">{L.soldOut}</p> : !s.open ? <p className="note">{L.closed}</p> : !address ? <Wallet /> : isBlocked(address) ? <p className="note bad">{L.blocked}</p> : (
+          {copyOf ? (
+            <p className="note bad">
+              {L.copyOf} <Link href={seriesPath(copyOf.chainId, copyOf.id)}>{LABEL[copyOf.chainId]} #{String(copyOf.id)}</Link>
+            </p>
+          ) : isBlocked(s.creator) ? <p className="note bad">{L.blocked}</p> : soldOut ? <p className="note">{L.soldOut}</p> : !s.open ? <p className="note">{L.closed}</p> : !address ? <Wallet /> : isBlocked(address) ? <p className="note bad">{L.blocked}</p> : (
             <button onClick={mint} disabled={tx.busy}>
               {tx.busy ? L.minting : `${L.mint}${s.price ? ` — ${formatEther(s.price)} ${unit}` : ''}`}
             </button>

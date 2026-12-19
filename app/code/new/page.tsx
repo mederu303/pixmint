@@ -7,7 +7,7 @@ import { useAccount } from 'wagmi';
 import { CodeFrame } from '../../../components/CodeFrame';
 import { Wallet } from '../../../components/Header';
 import { CODE_CHAINS, LABEL, NATIVE } from '../../../lib/chains';
-import { CODE_ABI, readSeriesFee, seriesPath, useCodeTx } from '../../../lib/code';
+import { CODE_ABI, findSameCode, readSeriesFee, seriesPath, useCodeTx } from '../../../lib/code';
 import { CODE_TEXT } from '../../../lib/codeText';
 import { isBlocked } from '../../../lib/moderation';
 import { useI18n } from '../../../lib/i18n';
@@ -74,10 +74,21 @@ export default function NewSeries() {
   try {
     priceWei = parseEther(price || '0');
   } catch {}
-  const problem = bytes > MAX ? L.tooBig : !title.trim() ? L.needTitle : priceWei === null ? '—' : null;
+  // 同じコードがすでにシリーズにあるか（打ち終わったコードで調べる）。別の作家のものなら作れない
+  const [same, setSame] = useState<{ chainId: number; id: bigint; creator: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    findSameCode(stripDoctype(shown)).then((l) => live && setSame(l), () => {});
+    return () => {
+      live = false;
+    };
+  }, [shown]);
+  const copy = same.find((x) => x.creator.toLowerCase() !== address?.toLowerCase());
+  const problem = copy ? L.copyWarn : bytes > MAX ? L.tooBig : !title.trim() ? L.needTitle : priceWei === null ? '—' : null;
 
   async function create() {
     if (problem || priceWei === null) return;
+    if ((await findSameCode(body)).some((x) => x.creator.toLowerCase() !== address?.toLowerCase())) return setSame(await findSameCode(body));
     const r = await tx.send('createSeries', [`0x${Array.from(enc.encode(body), (b) => b.toString(16).padStart(2, '0')).join('')}`, title.trim(), royalty, supplyN, priceWei], fee);
     if (!r) return;
     for (const log of r.logs) {
@@ -139,6 +150,11 @@ export default function NewSeries() {
           <button onClick={create} disabled={!!problem || tx.busy}>{tx.busy ? L.creating : L.create}</button>
         )}
         {problem && problem !== '—' && <p className="note warn">{problem}</p>}
+        {copy && (
+          <a className="note" href={seriesPath(copy.chainId, copy.id)}>
+            → {LABEL[copy.chainId]} #{String(copy.id)}
+          </a>
+        )}
         {tx.error && <p className="note bad">{tx.error}</p>}
       </div>
     </div>
