@@ -118,6 +118,9 @@ const KNOWN4: Record<number, Hex> = {
   8453: '0x14c3b1972ecb84069399786893dbb1c949ae49b1',
   11155111: '0x0ce32d70b44ddb560e6ebb5bb40cf776e5fba934',
   84532: '0x351642eca5534f86d49c6164d6c2514d039bdc40',
+  // Etherlink は PixMint4X（v4 と同じ仕組み・同じ ABI。スタンプの手数料の上限だけ 10 XTZ）
+  42793: '0xc8c425587a818fbfff287b59991fcf471fa47dd8',
+  127823: '0xc8c425587a818fbfff287b59991fcf471fa47dd8',
 };
 
 /** 読むだけならこちら: このサイトの設定 → 無ければ公開済みの控え */

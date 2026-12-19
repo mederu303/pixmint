@@ -203,3 +203,14 @@ Tezos の EVM L2。お金は XTZ。**Etherlink 用の v4（`contracts/PixMint4X.
 
 `scripts/e2e-v4.mjs etherlink-shadownet …` で通しで確認済み（スタンプの手数料・記録・8% の分配・転売）。
 Etherlink はふつうの送金でも約 62 万 gas かかる（21,000 ではない）。e2e の残りを戻す送金は、ガスをチェーンに聞くよう直した。
+
+### Etherlink 本番に置いた（2026-12-20・v1.7.0）
+
+| | 値 |
+|---|---|
+| PixMint4X | `0xc8c425587a818fbfff287b59991fcf471fa47dd8`（Shadownet と同じアドレス。同じ鍵・同じ nonce） |
+| 置いた tx | 0x408c…2a57（94,380,668 gas・約 0.094 XTZ） |
+| スタンプの手数料 | 1 XTZ（0xf4ad…1e11）。上限 10 XTZ |
+| siteURL | https://pixmint.mederu.art/v4 |
+| Sourcify | exact_match |
+| Vercel | production に `NEXT_PUBLIC_PIXMINT4_42793`、preview に `NEXT_PUBLIC_PIXMINT4_127823` |
