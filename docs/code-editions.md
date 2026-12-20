@@ -42,3 +42,13 @@ masa の決定（2026-12-20）: 載せるチェーンは 3 つとも（Ethereum�
 | Sepolia | 0x0e0c5e6f912ccec52e0cd56a660d5a2efbc4e27e |
 | Base Sepolia | 0xfa59e72c065b4b4d2f72ef20b8dbe92665b7fb0c（試しのシリーズ #1 と エディション 2 枚） |
 | Etherlink Shadownet | 0x458e562a5c2bb515ec19b71b6534d46e9082d992 |
+
+## メインネット（2026-12-20 デプロイ。owner = deployer 0xC9DE…0C08、seriesFee 0、feeBps 2.5%）
+
+| チェーン | PixMintCode |
+|---|---|
+| Ethereum (1) | 0x5d406235c0e46f2a8dc358da96769f8ced48cfca |
+| Base (8453) | 0xea79f2a6994c38e8893f7a030069596eff0fd2af |
+| Etherlink (42793) | 0x3c3f3983403ddd16a5c3205b14a4517e9954413b |
+
+Vercel の production に NEXT_PUBLIC_PIXMINTCODE_1 / _8453 / _42793 を設定済み。Sourcify の検証は未（verify-sourcify.mjs が PixMintCode に未対応）。
