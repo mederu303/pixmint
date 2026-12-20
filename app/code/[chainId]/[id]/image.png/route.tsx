@@ -9,7 +9,7 @@ import { shoot } from '../../../../../lib/codeShot';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-export const revalidate = 31536000;
+export const dynamic = 'force-dynamic';
 
 /** seed の 32 バイトを 16×16 のマスに（左右対称。色はシリーズの seed の先頭から） */
 function cells(seed: string): string[] {
@@ -39,6 +39,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
       });
     const s = await readSeries(chainId, e.series);
     const cs = cells(e.seed);
+    // 撮れなかったときの代わりのカードは短くだけキャッシュする（次の表示で撮り直す）
     return new ImageResponse(
       (
         <div style={{ width: 800, height: 800, display: 'flex', flexDirection: 'column', background: '#05060a', color: '#e8e6f5', padding: 48 }}>
@@ -54,7 +55,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
           <div style={{ display: 'flex', fontSize: 22, opacity: 0.6, marginTop: 8 }}>pixmint code · on-chain generative</div>
         </div>
       ),
-      { width: 800, height: 800, emoji: 'twemoji' },
+      { width: 800, height: 800, emoji: 'twemoji', headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300' } },
     );
   } catch {
     return new Response('not found', { status: 404 });

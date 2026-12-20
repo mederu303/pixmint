@@ -17,6 +17,8 @@ export default {
   reactStrictMode: true,
   // ヘッドレス Chrome（コードの作品の静止画を撮る）はバンドルしない
   serverExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
+  // Chrome 本体（brotli で固めたファイル）は import から辿れないので、関数に明示的に入れる
+  outputFileTracingIncludes: { '/code/[chainId]/[id]/image.png': ['./node_modules/@sparticuz/chromium/bin/**'] },
   env: { NEXT_PUBLIC_VERSION: pkg.version, NEXT_PUBLIC_BUILD: build },
   // セキュリティヘッダー: 他サイトの iframe に埋め込ませない（mint / 購入ボタンを押させるクリックジャッキング対策）など
   async headers() {
