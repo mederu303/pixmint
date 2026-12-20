@@ -3,7 +3,7 @@
 // - sandbox="allow-scripts" だけ（親ページ・Cookie・localStorage・フォーム・ポップアップに触れない。origin は null）
 // - 先頭に CSP の meta を入れて、外への通信（fetch・画像・script の読み込み）を止める。作品はオンチェーンのものだけで動く
 // - rAF を 60fps に揃える（120Hz の画面でも同じ速さ。quantum-pix と同じ）
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:">`;
 const FPS = `<script>(function(){var r=window.requestAnimationFrame;if(!r)return;var l=0;window.requestAnimationFrame=function(cb){return r(function f(ts){if(l&&ts-l<15.5){r(f);return;}l=ts;cb(ts);});};})();</script>`;
@@ -16,5 +16,12 @@ export function safeHtml(html: string): string {
 
 export function CodeFrame({ html, title, className }: { html: string; title: string; className?: string }) {
   const doc = useMemo(() => safeHtml(html), [html]);
-  return <iframe className={className ?? 'code-frame'} title={title} sandbox="allow-scripts" srcDoc={doc} referrerPolicy="no-referrer" />;
+  // 枠の大きさが決まる前に作品が走ると innerWidth が 0 のまま描いてしまう。
+  // レイアウトが済んでから中身を入れる
+  const [ready, setReady] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setReady(doc), 30);
+    return () => clearTimeout(t);
+  }, [doc]);
+  return <iframe key={ready ? 1 : 0} className={className ?? 'code-frame'} title={title} sandbox="allow-scripts" srcDoc={ready === doc ? doc : ''} referrerPolicy="no-referrer" />;
 }
