@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { decodeEventLog, formatEther, parseEther } from 'viem';
 import { useAccount } from 'wagmi';
+import { codeShareUrl } from '../../../../../lib/codeShare';
 import { CodeFrame } from '../../../../../components/CodeFrame';
 import { Wallet } from '../../../../../components/Header';
 import { Name } from '../../../../../components/Name';
@@ -57,7 +58,7 @@ export default function SeriesPage() {
     for (const log of r.logs) {
       try {
         const ev = decodeEventLog({ abi: CODE_ABI, data: log.data, topics: log.topics });
-        if (ev.eventName === 'EditionMinted') return router.push(editionPath(chainId, (ev.args as unknown as { id: bigint }).id));
+        if (ev.eventName === 'EditionMinted') return router.push(editionPath(chainId, (ev.args as unknown as { id: bigint }).id) + '?minted=1');
       } catch {}
     }
     load();
@@ -80,6 +81,7 @@ export default function SeriesPage() {
         </div>
         <div className="stack" style={{ alignContent: 'start' }}>
           <h2 style={{ margin: 0 }}>{s.title}</h2>
+          <a className="tool" style={{ justifySelf: 'start' }} href={codeShareUrl({ kind: 'series', title: s.title, artist: '', chain: LABEL[chainId], url: `https://pixmint.mederu.art/code/s/${chainId}/${sid}` })} target="_blank" rel="noopener noreferrer">{L.shareX}</a>
           <div className="code-form">
             <span>{L.creator}</span>
             <Name address={s.creator} chainId={chainId} />
