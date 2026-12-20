@@ -483,6 +483,7 @@ button.credits-logo { background: none; border: 0; padding: 0; cursor: pointer; 
 .code-card .code-frame { pointer-events: none; }
 .code-meta { font-size: 12px; opacity: .75; margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
 .code-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.code-edit > .stack { align-content: start; }
 @media (max-width: 760px) { .code-edit { grid-template-columns: 1fr; } }
 .code-edit textarea { width: 100%; min-height: 420px; font: 12px/1.5 ui-monospace, Menlo, monospace; resize: vertical; box-sizing: border-box; }
 .code-form { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 13px; }
