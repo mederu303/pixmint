@@ -15,6 +15,8 @@ if (!build) {
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
+  // ヘッドレス Chrome（コードの作品の静止画を撮る）はバンドルしない
+  serverExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
   env: { NEXT_PUBLIC_VERSION: pkg.version, NEXT_PUBLIC_BUILD: build },
   // セキュリティヘッダー: 他サイトの iframe に埋め込ませない（mint / 購入ボタンを押させるクリックジャッキング対策）など
   async headers() {
