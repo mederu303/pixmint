@@ -208,6 +208,41 @@ export const HELP: Record<'en' | 'ja', HelpSection[]> = {
       ],
     },
     {
+      id: 'code',
+      title: 'Code editions',
+      lead: 'Generative code art, fully on-chain: one series of code, a different seed for every edition.',
+      items: [
+        {
+          q: 'How does a code series work?',
+          a: [
+            'Open Code → "+ New series", write HTML / JavaScript (Canvas or WebGL), and preview it with different seeds (🎲). Creating the series stores the code on-chain once; it can never be changed or deleted.',
+            'Anyone can then mint an edition. Each mint gets its own seed, fixed forever, so every edition is a different picture made by the same code — and the same edition always looks the same.',
+            '- Use pixmint.rand() (0–1) for randomness. Math.random is replaced by the same seeded generator, and fxrand / fxhash also work.',
+            '- pixmint.hash (the seed), pixmint.edition, pixmint.supply are available too.',
+            '- Up to 48,000 bytes of code and 10,000 editions per series. No external files: the work runs offline, from the chain only.',
+          ],
+        },
+        {
+          q: 'Prices, fees and royalties',
+          a: [
+            'The artist sets the edition price (can be free) and can change it or pause minting at any time. The number of editions can only be lowered, never raised.',
+            '| Sale | mederu fee | Artist royalty | Seller / artist receives |',
+            '| Edition mint | 2.5% | — | 97.5% to the artist |',
+            '| Resale on pixmint | 2.5% | 0–10% | the rest to the seller |',
+            'Creating a series is free for now (a small anti-spam fee can be set; the contract caps it at 0.01 ETH / 10 XTZ). You pay network gas: about 1.1M gas per 5 KB of code to create, about 0.15M gas per mint.',
+          ],
+        },
+        {
+          q: 'What is on-chain, and what is not?',
+          a: [
+            'The code, the seed of every edition and the HTML that runs it are on-chain: html(id) and the animation_url in tokenURI(id) come straight from the contract.',
+            'The still image used in lists (image) is made by pixmint.mederu.art from the seed, because the code cannot be run on a server safely. Marketplaces that play animation_url show the real work.',
+            'On this site the work runs in a sandbox with no network access, so it cannot touch your wallet or the page.',
+          ],
+        },
+      ],
+    },
+    {
       id: 'keys',
       title: 'Keyboard shortcuts',
       items: [
@@ -438,6 +473,41 @@ export const HELP: Record<'en' | 'ja', HelpSection[]> = {
         {
           q: '描きかけは保存される？',
           a: ['描きかけの絵と編集したパレットは、このブラウザに残ります。サイトのデータを消したり別のブラウザで開いたりすると最初からです。永久に残すのは mint だけです。'],
+        },
+      ],
+    },
+    {
+      id: 'code',
+      title: 'コードのエディション',
+      lead: 'コードの作品を、まるごとオンチェーンに。コードは 1 つのシリーズに、エディションごとに違う seed。',
+      items: [
+        {
+          q: 'コードのシリーズのしくみ',
+          a: [
+            'Code →「+ 新しいシリーズ」で HTML / JavaScript（Canvas や WebGL）を書き、seed を変えながら（🎲）見られます。シリーズを作るとコードがオンチェーンに 1 回だけ保存され、あとから変えることも消すこともできません。',
+            'そのあと誰でもエディションを mint できます。mint ごとに seed が決まって変わらないので、同じコードから 1 枚ずつ違う絵ができ、同じエディションはいつ開いても同じ絵です。',
+            '- 乱数は pixmint.rand()（0〜1）。Math.random も同じ seed の乱数に置き換わり、fxrand / fxhash も使えます。',
+            '- pixmint.hash（seed）・pixmint.edition・pixmint.supply も使えます。',
+            '- コードは 48,000 バイトまで、発行数は 1 シリーズ 10,000 まで。外部ファイルは読めません（チェーンの中だけで動きます）。',
+          ],
+        },
+        {
+          q: '値段・手数料・ロイヤリティ',
+          a: [
+            'エディションの値段はアーティストが決めます（無料も可）。値段の変更と受付の停止はいつでもでき、発行数は減らすことだけできます。',
+            '| 売れたとき | mederu 手数料 | 作者ロイヤリティ | 受け取り |',
+            '| エディションの mint | 2.5% | — | 97.5% がアーティストへ |',
+            '| pixmint での転売 | 2.5% | 0〜10% | 残りが売り手へ |',
+            'シリーズの作成は今は無料です（荒らし対策の作成料を設定できます。上限は 0.01 ETH / 10 XTZ でコントラクトに固定）。ほかにネットワークのガス代がかかります: 作成はコード 5 KB で約 110 万 gas、mint は約 15 万 gas。',
+          ],
+        },
+        {
+          q: 'どこまでがオンチェーン？',
+          a: [
+            'コード、エディションごとの seed、それを動かす HTML はオンチェーンです。html(id) と tokenURI(id) の animation_url はコントラクトがそのまま返します。',
+            '一覧に使う静止画（image）は、コードをサーバーで安全に動かせないため、pixmint.mederu.art が seed から作っています。animation_url を再生するマーケットでは本物の作品が見られます。',
+            'このサイトでは作品を通信できない sandbox の中で動かすので、ウォレットやページには触れられません。',
+          ],
         },
       ],
     },

@@ -34,6 +34,17 @@ const ENV4: Record<number, string | undefined> = {
   31337: process.env.NEXT_PUBLIC_PIXMINT4_31337,
 };
 
+/** コードのシリーズとエディション（contracts/PixMintCode.sol）。NEXT_PUBLIC_PIXMINTCODE_<chainId> */
+const ENVC: Record<number, string | undefined> = {
+  1: process.env.NEXT_PUBLIC_PIXMINTCODE_1,
+  8453: process.env.NEXT_PUBLIC_PIXMINTCODE_8453,
+  42793: process.env.NEXT_PUBLIC_PIXMINTCODE_42793,
+  11155111: process.env.NEXT_PUBLIC_PIXMINTCODE_11155111,
+  84532: process.env.NEXT_PUBLIC_PIXMINTCODE_84532,
+  127823: process.env.NEXT_PUBLIC_PIXMINTCODE_127823,
+  31337: process.env.NEXT_PUBLIC_PIXMINTCODE_31337,
+};
+
 /** コントラクトの版。3 = スタンプ無し（最初のメインネット）/ 4 = スタンプ入り */
 export type Ver = 3 | 4;
 
@@ -138,3 +149,12 @@ export const workPath = (chainId: number, id: bigint | number, ver: Ver = 3) => 
 export function pixChain(chainId: number): PixChain | undefined {
   return PIX_CHAINS.find((p) => p.chain.id === chainId);
 }
+
+/** pixmint code を置いてあるチェーン（ver は使わない。4 を入れておく） */
+export const CODE_CHAINS: PixChain[] = CHAINS.filter((c) => /^0x[0-9a-fA-F]{40}$/.test(ENVC[c.id] ?? '')).map((c) => ({
+  chain: c,
+  address: ENVC[c.id] as Hex,
+  rpc: ENV[c.id]?.rpc || undefined,
+  ver: 4 as Ver,
+}));
+export const codeChain = (chainId: number) => CODE_CHAINS.find((p) => p.chain.id === chainId);

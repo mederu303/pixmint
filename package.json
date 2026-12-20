@@ -1,9 +1,10 @@
 {
   "name": "pixmint",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Fully on-chain pixel art mint for ETH and Base",
   "scripts": {
     "test": "node --experimental-strip-types test/run.mjs",
+    "test:code": "node --experimental-strip-types test/runCode.mjs",
     "test:v4": "node --experimental-strip-types test/run4.mjs && VARIANT=x node --experimental-strip-types test/run4.mjs",
     "dev": "next dev -p 3333",
     "build": "next build",
