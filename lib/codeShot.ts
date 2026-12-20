@@ -45,7 +45,15 @@ async function shootInner(html: string, size: number): Promise<Uint8Array | null
     await page.setContent(safeHtml(html), { waitUntil: 'load', timeout: 8000 });
     lap('loaded');
     await new Promise((r) => setTimeout(r, WAIT_MS));
-    const png = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size, height: size } });
+    // 撮る前にアニメーションを止める（GPU なしの Chrome では、描き続けていると撮影が終わらない）
+    await page.evaluate(() => {
+      const w = window as unknown as { requestAnimationFrame: (cb: FrameRequestCallback) => number };
+      w.requestAnimationFrame = () => 0;
+      const hi = window.setTimeout(() => {}, 0);
+      for (let k = 0; k <= hi; k++) { window.clearTimeout(k); window.clearInterval(k); }
+    });
+    lap('frozen');
+    const png = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size, height: size }, captureBeyondViewport: false, optimizeForSpeed: true });
     lap('shot');
     return new Uint8Array(png);
   } catch (err) {
