@@ -30,7 +30,8 @@ export async function shoot(html: string, size = 800): Promise<Uint8Array | null
     await new Promise((r) => setTimeout(r, WAIT_MS));
     const png = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size, height: size } });
     return new Uint8Array(png);
-  } catch {
+  } catch (err) {
+    console.error('codeShot failed:', err instanceof Error ? err.message : err);
     return null;
   } finally {
     await browser?.close().catch(() => {});
