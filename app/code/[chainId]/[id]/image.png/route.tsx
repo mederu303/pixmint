@@ -6,6 +6,7 @@ import { ImageResponse } from 'next/og';
 import { codeChain } from '../../../../../lib/chains';
 import { readEdition, readHtml, readSeries } from '../../../../../lib/codeRead';
 import { shoot } from '../../../../../lib/codeShot';
+import { savedShot } from '../../../../../lib/codeShotStore';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -32,6 +33,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
   if (!codeChain(chainId) || !/^\d+$/.test(i)) return new Response('not found', { status: 404 });
   try {
     const e = await readEdition(chainId, BigInt(i));
+    // ブラウザで撮って保存した絵があれば、それを返す
+    const saved = await savedShot(chainId, i);
+    if (saved)
+      return new Response(saved, {
+        headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, immutable' },
+      });
     // 撮影は CODE_SHOT=1 のときだけ（Vercel ではまだ撮影が止まるので、本番は代わりのカード）
     const shot = process.env.CODE_SHOT === '1' || !process.env.VERCEL ? await readHtml(chainId, BigInt(i)).then(shoot).catch(() => null) : null;
     if (shot)

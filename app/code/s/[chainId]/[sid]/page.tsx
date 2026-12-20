@@ -121,7 +121,7 @@ export default function SeriesPage() {
           <div className="code-grid">
             {eds.map((e) => (
               <Link key={String(e.id)} className="code-card" href={editionPath(chainId, e.id)}>
-                <CodeFrame html={editionHtml(code, e.seed, e.number, Number(sid), s.maxSupply)} title={`#${e.number}`} />
+                <CodeFrame html={editionHtml(code, e.seed, e.number, Number(sid), s.maxSupply)} title={`#${e.number}`} shot={`/code/${chainId}/${e.id}/shot`} />
                 <div className="code-meta"><b>#{e.number}</b></div>
               </Link>
             ))}

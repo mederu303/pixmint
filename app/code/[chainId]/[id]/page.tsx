@@ -62,7 +62,7 @@ export default function EditionPage() {
   return (
     <div className="code-edit">
       <div className="stack">
-        {html ? <CodeFrame html={html} title={`${s.title} #${e.number}`} /> : <div className="code-frame" />}
+        {html ? <CodeFrame html={html} title={`${s.title} #${e.number}`} shot={`/code/${chainId}/${id}/shot`} /> : <div className="code-frame" />}
         <p className="note">{L.onchain}</p>
       </div>
       <div className="stack" style={{ alignContent: 'start' }}>
