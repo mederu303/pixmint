@@ -28,7 +28,7 @@ async function shootInner(html: string, size: number): Promise<Uint8Array | null
       const chromium = (await import('@sparticuz/chromium')).default;
       const exe = await chromium.executablePath();
       lap('exe');
-      browser = await puppeteer.launch({ args: chromium.args, executablePath: exe, headless: true, timeout: 20000 });
+      browser = await puppeteer.launch({ args: chromium.args, executablePath: exe, headless: 'shell', timeout: 20000 });
     } else {
       browser = await puppeteer.launch({ executablePath: LOCAL_CHROME, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     }
@@ -53,6 +53,20 @@ async function shootInner(html: string, size: number): Promise<Uint8Array | null
       for (let k = 0; k <= hi; k++) { window.clearTimeout(k); window.clearInterval(k); }
     });
     lap('frozen');
+    // いちばん大きいキャンバスが画面をほぼ覆っていれば、その中身をそのまま使う（画面の撮影より確実で速い）
+    const fromCanvas = await page.evaluate((sz: number) => {
+      let best: HTMLCanvasElement | null = null;
+      document.querySelectorAll('canvas').forEach((c) => {
+        const r = c.getBoundingClientRect();
+        if (r.width * r.height >= sz * sz * 0.8 && (!best || c.width * c.height > best.width * best.height)) best = c;
+      });
+      if (!best) return null;
+      try { return (best as HTMLCanvasElement).toDataURL('image/png'); } catch { return null; }
+    }, size);
+    if (fromCanvas && fromCanvas.length > 1000) {
+      lap('canvas');
+      return new Uint8Array(Buffer.from(fromCanvas.split(',')[1], 'base64'));
+    }
     const png = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size, height: size }, captureBeyondViewport: false, optimizeForSpeed: true });
     lap('shot');
     return new Uint8Array(png);
