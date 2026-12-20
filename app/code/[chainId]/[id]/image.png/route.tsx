@@ -45,7 +45,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
           <div style={{ display: 'flex', fontSize: 22, opacity: 0.6, marginTop: 8 }}>pixmint code · on-chain generative</div>
         </div>
       ),
-      { width: 800, height: 800 },
+      { width: 800, height: 800, emoji: 'twemoji' },
     );
   } catch {
     return new Response('not found', { status: 404 });
