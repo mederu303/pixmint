@@ -32,7 +32,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
   if (!codeChain(chainId) || !/^\d+$/.test(i)) return new Response('not found', { status: 404 });
   try {
     const e = await readEdition(chainId, BigInt(i));
-    const shot = await readHtml(chainId, BigInt(i)).then(shoot).catch(() => null);
+    // 撮影は CODE_SHOT=1 のときだけ（Vercel ではまだ撮影が止まるので、本番は代わりのカード）
+    const shot = process.env.CODE_SHOT === '1' || !process.env.VERCEL ? await readHtml(chainId, BigInt(i)).then(shoot).catch(() => null) : null;
     if (shot)
       return new Response(shot as unknown as BodyInit, {
         headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, immutable' },
