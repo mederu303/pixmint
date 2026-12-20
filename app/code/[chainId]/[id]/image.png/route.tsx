@@ -1,11 +1,15 @@
 // pixmint code — エディションの一覧用の静止画（tokenURI の image）。
-// コードはサーバーで動かさない（任意の JS を実行しないため）。seed から決まる 16×16 のドット模様に、シリーズ名と番号を入れたカード。
-// 本物の絵は animation_url（オンチェーンの HTML）で見られる
+// まずオンチェーンの HTML をヘッドレス Chrome で描いて撮る（lib/codeShot.ts。外への通信は止める）。
+// 撮れなかったときは、seed から決まる 16×16 のドット模様にシリーズ名と番号を入れたカードに戻す。
+// コードも seed も変わらないので、撮った絵は CDN に長くキャッシュさせる
 import { ImageResponse } from 'next/og';
 import { codeChain } from '../../../../../lib/chains';
-import { readEdition, readSeries } from '../../../../../lib/codeRead';
+import { readEdition, readHtml, readSeries } from '../../../../../lib/codeRead';
+import { shoot } from '../../../../../lib/codeShot';
 
-export const revalidate = 86400;
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+export const revalidate = 31536000;
 
 /** seed の 32 バイトを 16×16 のマスに（左右対称。色はシリーズの seed の先頭から） */
 function cells(seed: string): string[] {
@@ -28,6 +32,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
   if (!codeChain(chainId) || !/^\d+$/.test(i)) return new Response('not found', { status: 404 });
   try {
     const e = await readEdition(chainId, BigInt(i));
+    const shot = await readHtml(chainId, BigInt(i)).then(shoot).catch(() => null);
+    if (shot)
+      return new Response(shot as unknown as BodyInit, {
+        headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400, s-maxage=31536000, immutable' },
+      });
     const s = await readSeries(chainId, e.series);
     const cs = cells(e.seed);
     return new ImageResponse(
@@ -45,7 +54,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chainId
           <div style={{ display: 'flex', fontSize: 22, opacity: 0.6, marginTop: 8 }}>pixmint code · on-chain generative</div>
         </div>
       ),
-      { width: 800, height: 800 },
+      { width: 800, height: 800, emoji: 'twemoji' },
     );
   } catch {
     return new Response('not found', { status: 404 });
