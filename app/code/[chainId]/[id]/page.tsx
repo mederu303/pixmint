@@ -13,6 +13,8 @@ import { readEdition, readHtml, readSeries, seriesPath, useCodeTx, type EditionV
 import { CODE_TEXT } from '../../../../lib/codeText';
 import { isBlocked } from '../../../../lib/moderation';
 import { useI18n } from '../../../../lib/i18n';
+import { artistName } from '../../../../lib/names';
+import { codeShareUrl } from '../../../../lib/codeShare';
 
 const EXPLORER: Record<number, string> = {
   1: 'https://etherscan.io/nft',
@@ -38,6 +40,14 @@ export default function EditionPage() {
   const [html, setHtml] = useState<string | null>(null);
   const [err, setErr] = useState(false);
   const [priceIn, setPriceIn] = useState('');
+  // mint の直後（シリーズのページから ?minted=1 で来る）と購入の直後は、X でのシェアを大きく出す
+  const [minted, setMinted] = useState(false);
+  useEffect(() => setMinted(new URLSearchParams(location.search).get('minted') === '1'), []);
+  const [bought, setBought] = useState(false);
+  const [artist, setArtist] = useState('');
+  useEffect(() => {
+    if (s) artistName(s.creator, chainId).then(setArtist);
+  }, [s?.creator, chainId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const load = useCallback(() => {
     if (!codeChain(chainId) || !id) return setErr(true);
@@ -92,9 +102,18 @@ export default function EditionPage() {
             {e.listing > 0n && <button className="ghost" disabled={tx.busy} onClick={async () => { if (await tx.send('unlist', [id])) load(); }}>{L.unlist}</button>}
           </div>
         ) : e.listing > 0n && !isBlocked(address) ? (
-          <button disabled={tx.busy} onClick={async () => { if (await tx.send('buy', [id], e.listing)) load(); }}>{L.buy} — {formatEther(e.listing)} {unit}</button>
+          <button disabled={tx.busy} onClick={async () => { if (await tx.send('buy', [id], e.listing)) { setBought(true); load(); } }}>{L.buy} — {formatEther(e.listing)} {unit}</button>
         ) : null}
         {tx.error && <p className="note bad">{tx.error}</p>}
+        {(() => {
+          const kind = bought ? 'bought' : minted && mine ? 'minted' : 'view';
+          const href = codeShareUrl({ kind, title: `${s.title} #${e.number}`, artist, chain: LABEL[chainId], url: `https://pixmint.mederu.art/code/${chainId}/${id}` });
+          return kind === 'view' ? (
+            <a className="tool" href={href} target="_blank" rel="noopener noreferrer">{L.shareX}</a>
+          ) : (
+            <button onClick={() => window.open(href, '_blank', 'noopener,noreferrer')}>{kind === 'bought' ? L.boughtShare : L.mintedShare}</button>
+          );
+        })()}
         <a className="note" href={nftUrl(chainId, codeChain(chainId)!.address, id)} target="_blank" rel="noopener noreferrer">{L.explorer} ↗</a>
       </div>
     </div>

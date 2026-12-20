@@ -493,3 +493,7 @@ button.credits-logo { background: none; border: 0; padding: 0; cursor: pointer; 
 .code-form input, .code-form select { width: 100%; box-sizing: border-box; }
 .code-gauge { height: 6px; background: rgba(127,127,127,.25); border-radius: 3px; overflow: hidden; }
 .code-gauge > i { display: block; height: 100%; background: currentColor; }
+
+/* コードのページ右側のボタンは横いっぱいに伸ばさない */
+.code-edit > .stack:last-child > button,
+.code-edit > .stack:last-child > a.tool { justify-self: start; min-width: 200px; }
